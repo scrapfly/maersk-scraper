@@ -9,7 +9,7 @@
 
 Use `scrape_schedule_search` to compare sailings between locations or `scrape_tracking` for a shipment you already have.
 
-[Guide](https://scrapfly.io/blog/posts/how-to-scrape-maersk) · [Python SDK](https://github.com/scrapfly/python-scrapfly) · [Live tests](https://github.com/scrapfly/scrapfly-scrapers/blob/ci-status/status/maersk-scraper.md)
+[Extracted fields](#extracted-fields) · [Guide](https://scrapfly.io/blog/posts/how-to-scrape-maersk) · [Python SDK](https://github.com/scrapfly/python-scrapfly) · [Live tests](https://github.com/scrapfly/scrapfly-scrapers/blob/ci-status/status/maersk-scraper.md)
 
 ## Choose a function
 
@@ -32,6 +32,104 @@ poetry run python run.py scrape_schedule_search '{"from_location": "FROM_LOCATIO
 The command prints JSON to standard output. Add `> result.json` to save it. A single call can fetch multiple pages and use [API credits](https://scrapfly.io/pricing). Only request data you have permission to access.
 
 If the command reports a missing argument, check the required inputs above. To test the launcher without sending requests, run `python -m unittest -v test_preview`.
+
+## Extracted fields
+
+Each JSON Schema lists common fields. A page may omit some of them.
+
+### `scrape_schedule_search`
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "url": {"type": "string"},
+    "from_rkst_code": {"type": "string"},
+    "to_rkst_code": {"type": "string"},
+    "departure_date": {"type": "string"},
+    "route_count": {"type": "integer"},
+    "routes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "route_id": {"type": "string"},
+          "route_code": {"type": "string"},
+          "route_direction": {"type": "string"},
+          "estimated_transit_time": {"type": "string"},
+          "estimated_transit_days": {"type": ["integer", "null"]},
+          "vessel_name": {"type": ["string", "null"]},
+          "origin_facility": {"type": ["string", "null"]},
+          "destination_facility": {"type": ["string", "null"]},
+          "departure_time": {"type": ["string", "null"]},
+          "arrival_time": {"type": ["string", "null"]},
+          "service_name": {"type": ["string", "null"]},
+          "voyage_number": {"type": ["string", "null"]},
+          "legs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "carriage_type": {"type": "string"},
+                "transport_mode": {"type": "string"},
+                "vessel": {"type": ["object", "null"]},
+                "origin": {"type": "object"},
+                "destination": {"type": "object"},
+                "transit_time": {"type": ["string", "null"]}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+<details>
+<summary><code>scrape_tracking</code> · tracking_number, origin, destination, containers</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "tracking_number": {"type": "string"},
+    "origin": {"type": ["string", "null"]},
+    "destination": {"type": ["string", "null"]},
+    "containers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "container_number": {"type": ["string", "null"]},
+          "container_type": {"type": ["string", "null"]},
+          "last_updated": {"type": ["string", "null"]},
+          "status": {"type": ["string", "null"]},
+          "current_location": {"type": ["string", "null"]},
+          "status_date": {"type": ["string", "null"]},
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "location": {"type": ["string", "null"]},
+                "facility": {"type": ["string", "null"]},
+                "description": {"type": "string"},
+                "date": {"type": ["string", "null"]},
+                "vessel": {"type": ["string", "null"]},
+                "voyage": {"type": ["string", "null"]},
+                "is_current": {"type": "boolean"}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+</details>
 
 ## Source
 
